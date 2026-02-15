@@ -4,10 +4,17 @@ from .models import EmailCampaign, Recipient
 
 @admin.register(EmailCampaign)
 class EmailCampaignAdmin(admin.ModelAdmin):
-    list_display = ('name', 'gmail_address', 'status', 'total_recipients', 'emails_sent', 'created_at')
-    list_filter = ('status', 'created_at')
-    search_fields = ('name', 'gmail_address', 'subject')
-    readonly_fields = ('id', 'created_at', 'updated_at', 'started_at', 'completed_at')
+    list_display = ('name', 'user', 'gmail_address', 'status', 'total_recipients', 'emails_sent', 'created_at')
+    list_filter = ('status', 'created_at', 'user')
+    search_fields = ('name', 'gmail_address', 'subject', 'user__username')
+    readonly_fields = ('id', 'created_at', 'updated_at', 'started_at', 'completed_at', 'encrypted_password_preview')
+    
+    def encrypted_password_preview(self, obj):
+        """Show that password is encrypted"""
+        if obj.gmail_app_password:
+            return f"🔒 Encrypted ({len(obj.gmail_app_password)} chars)"
+        return "Not set"
+    encrypted_password_preview.short_description = "Password Status"
 
 
 @admin.register(Recipient)

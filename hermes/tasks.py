@@ -53,7 +53,9 @@ def _send_emails_worker(campaign_id):
         smtp_server.starttls()
         
         try:
-            smtp_server.login(campaign.gmail_address, campaign.gmail_app_password)
+            # Decrypt the password before using it
+            decrypted_password = campaign.get_gmail_password()
+            smtp_server.login(campaign.gmail_address, decrypted_password)
         except Exception as e:
             campaign.status = 'failed'
             campaign.save()

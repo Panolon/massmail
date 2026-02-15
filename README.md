@@ -6,7 +6,6 @@
 
 ## ✨ Features
 
-- 🎨 **Clean Black & White Interface** - Modern, minimalist design inspired by Hermes, the messenger god
 - 📬 **Mass Email Sending** - Send personalized emails to multiple recipients
 - 📊 **Campaign Management** - Create, track, and manage email campaigns
 - 📁 **CSV Import** - Easily import recipients from CSV files
@@ -42,7 +41,14 @@
    pip install -r requirements.txt
    ```
 
-4. **Run migrations**
+4. **Set up environment variables** (optional for development)
+   ```bash
+   cp .env.example .env
+   # Edit .env if you want to customize settings
+   # For development, defaults work fine without .env file
+   ```
+
+5. **Run migrations**
    ```bash
    python manage.py makemigrations
    python manage.py migrate
@@ -53,12 +59,21 @@
    python manage.py createsuperuser
    ```
 
-6. **Run the development server**
+6. **Create a superuser (for admin access)**
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+7. **Run the development server**
    ```bash
    python manage.py runserver
    ```
 
-7. **Access the application**
+8. **Create your first user account**
+   - Register at: `http://127.0.0.1:8000/register/`
+   - Or login if you already have an account: `http://127.0.0.1:8000/login/`
+
+9. **Access the application**
    - Open your browser and go to: `http://127.0.0.1:8000/`
    - Admin panel: `http://127.0.0.1:8000/admin/`
 
@@ -108,20 +123,33 @@ If you include a `name` column, emails will start with "Dear [Name],"
 
 ## ⚙️ Configuration
 
-Edit `hermes_project/settings.py` to customize:
+### Environment Variables
 
-```python
-# Maximum number of concurrent campaigns
-MAX_CONCURRENT_USERS = 10
+Hermes uses environment variables for secure configuration. Create a `.env` file in the project root:
 
-# Delay between emails (in seconds)
-EMAIL_SEND_DELAY = 5
-
-# Email settings
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+```bash
+cp .env.example .env
 ```
+
+Key settings you can configure:
+
+```env
+# Security (REQUIRED for production)
+SECRET_KEY=your-secret-key-here
+DEBUG=False
+ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
+
+# Rate limiting (optional)
+MAX_CONCURRENT_USERS=10
+EMAIL_SEND_DELAY=5
+```
+
+**Generate a secure SECRET_KEY for production:**
+```bash
+python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
+```
+
+See [ENVIRONMENT_CONFIG.md](ENVIRONMENT_CONFIG.md) for detailed configuration guide.
 
 ## 🎨 Design Philosophy
 
@@ -158,11 +186,27 @@ massmail/
 
 ## 🔐 Security Notes
 
-- **Never commit your Gmail App Password** to version control
-- Use environment variables for sensitive data in production
-- The App Password is stored in the database - secure your database!
-- Consider using Django's encryption for storing passwords
-- This is designed for personal/small-scale use
+- **Environment-based configuration** - SECRET_KEY and sensitive settings via .env file
+- **Gmail passwords are encrypted** using Fernet symmetric encryption before storage
+- **User authentication required** - Login system with user-specific campaigns
+- **Never commit .env or SECRET_KEY** to version control (✅ already in .gitignore)
+- **Production checklist**: 
+  - Generate new SECRET_KEY
+  - Set DEBUG=False
+  - Configure specific ALLOWED_HOSTS
+  - Enable HTTPS
+  - Regular security updates
+- The encryption key is derived from Django's SECRET_KEY - keep it consistent!
+- Consider using strong passwords and 2FA for user accounts in production
+
+### Encryption Implementation
+
+All Gmail App Passwords are automatically encrypted before being stored in the database using the `cryptography` library. The encryption key is derived from your Django SECRET_KEY, ensuring:
+- Passwords are never stored in plain text
+- Even with database access, passwords remain unreadable
+- Consistent encryption/decryption across application restarts
+
+**Important**: Don't change SECRET_KEY after encrypting passwords, or they become unreadable!
 
 ## 🤝 Contributing
 
