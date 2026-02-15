@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Campaign - Hermes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h2 class="mb-0">
+                    <i class="bi bi-envelope-plus me-2"></i>Create New Campaign
+                </h2>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Campaign Name -->
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">
+                            <i class="bi bi-tag me-1"></i>Campaign Name
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger">{{ form.name.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Gmail Credentials -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <strong><i class="bi bi-google me-1"></i>Gmail Settings</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="{{ form.gmail_address.id_for_label }}" class="form-label">Gmail Address</label>
+                                {{ form.gmail_address }}
+                                {% if form.gmail_address.errors %}
+                                    <div class="text-danger">{{ form.gmail_address.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.gmail_app_password.id_for_label }}" class="form-label">
+                                    Gmail App Password
+                                    <a href="https://support.google.com/accounts/answer/185833" target="_blank" class="small">
+                                        <i class="bi bi-question-circle"></i>
+                                    </a>
+                                </label>
+                                {{ form.gmail_app_password }}
+                                {% if form.gmail_app_password.errors %}
+                                    <div class="text-danger">{{ form.gmail_app_password.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">Generate an App Password from your Google Account settings.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Content -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <strong><i class="bi bi-envelope me-1"></i>Email Content</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="{{ form.subject.id_for_label }}" class="form-label">Subject</label>
+                                {{ form.subject }}
+                                {% if form.subject.errors %}
+                                    <div class="text-danger">{{ form.subject.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.body.id_for_label }}" class="form-label">Message Body</label>
+                                {{ form.body }}
+                                {% if form.body.errors %}
+                                    <div class="text-danger">{{ form.body.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">Tip: If recipients have names, we'll add "Dear [Name]" automatically.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recipients Upload -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <strong><i class="bi bi-people me-1"></i>Recipients</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="{{ form.csv_file.id_for_label }}" class="form-label">CSV File (Optional)</label>
+                                {{ form.csv_file }}
+                                {% if form.csv_file.errors %}
+                                    <div class="text-danger">{{ form.csv_file.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Upload a CSV file with 'email' and optional 'name' columns. You can also add recipients manually later.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-dark">
+                            <i class="bi bi-check-circle me-1"></i>Create Campaign
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

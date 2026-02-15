@@ -1,0 +1,171 @@
+/* Hermes Mass Gmail App - Black & White Theme */
+
+:root {
+    --hermes-black: #000000;
+    --hermes-dark: #212529;
+    --hermes-gray: #6c757d;
+    --hermes-light-gray: #f8f9fa;
+    --hermes-white: #ffffff;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--hermes-light-gray);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Hero Section */
+.hero-section {
+    padding: 3rem 0;
+}
+
+.hermes-icon {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+/* Campaign Cards */
+.campaign-card {
+    border: 2px solid var(--hermes-dark);
+    transition: all 0.3s ease;
+}
+
+.campaign-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.campaign-card .card-header {
+    border-bottom: 2px solid var(--hermes-black);
+}
+
+/* Spinning Icon */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.spin {
+    animation: spin 2s linear infinite;
+}
+
+/* Form Styling */
+.form-control:focus {
+    border-color: var(--hermes-dark);
+    box-shadow: 0 0 0 0.2rem rgba(33, 37, 41, 0.25);
+}
+
+/* Buttons */
+.btn-dark {
+    background-color: var(--hermes-black);
+    border-color: var(--hermes-black);
+}
+
+.btn-dark:hover {
+    background-color: var(--hermes-dark);
+    border-color: var(--hermes-dark);
+}
+
+.btn-outline-dark:hover {
+    background-color: var(--hermes-black);
+    border-color: var(--hermes-black);
+}
+
+/* Progress Bar */
+.progress {
+    border: 1px solid var(--hermes-dark);
+}
+
+/* Footer */
+.footer {
+    margin-top: auto;
+    border-top: 3px solid var(--hermes-black);
+}
+
+/* Card Shadows */
+.card.shadow {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Navbar */
+.navbar-brand:hover {
+    opacity: 0.8;
+}
+
+/* Status Badges */
+.badge {
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+}
+
+/* Table */
+.table-hover tbody tr:hover {
+    background-color: var(--hermes-light-gray);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+    
+    .campaign-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--hermes-light-gray);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--hermes-gray);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--hermes-dark);
+}
+
+/* Animated Background Pattern (subtle) */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 50px,
+            rgba(0, 0, 0, 0.02) 50px,
+            rgba(0, 0, 0, 0.02) 51px
+        );
+    pointer-events: none;
+    z-index: -1;
+}

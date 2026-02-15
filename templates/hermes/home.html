@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load hermes_tags %}
+
+{% block title %}Home - Hermes{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center mb-5">
+    <div class="hermes-icon mb-3">
+        <i class="bi bi-send-fill display-1"></i>
+    </div>
+    <h1 class="display-4 mb-3">Welcome to Hermes</h1>
+    <p class="lead text-muted">Send mass emails effortlessly with the speed of the messenger god</p>
+    <a href="{% url 'create_campaign' %}" class="btn btn-dark btn-lg mt-3">
+        <i class="bi bi-plus-circle me-2"></i>Create New Campaign
+    </a>
+</div>
+
+<hr class="my-5">
+
+<!-- Campaign List -->
+<div class="campaigns-section">
+    <h2 class="mb-4">
+        <i class="bi bi-collection me-2"></i>Your Campaigns
+    </h2>
+    
+    {% if campaigns %}
+        <div class="row g-4">
+            {% for campaign in campaigns %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card campaign-card h-100">
+                        <div class="card-header bg-dark text-white d-flex align-items-center">
+                            <i class="bi bi-envelope-open me-2"></i>
+                            <strong class="flex-grow-1">{{ campaign.name }}</strong>
+                            {% if campaign.status == 'completed' %}
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                            {% elif campaign.status == 'sending' %}
+                                <i class="bi bi-arrow-repeat spin text-warning"></i>
+                            {% elif campaign.status == 'failed' %}
+                                <i class="bi bi-x-circle-fill text-danger"></i>
+                            {% else %}
+                                <i class="bi bi-circle text-secondary"></i>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong>Subject:</strong> {{ campaign.subject|truncatewords:8 }}
+                            </p>
+                            <p class="card-text small text-muted">
+                                <i class="bi bi-person-lines-fill me-1"></i>
+                                {{ campaign.total_recipients }} recipient{{ campaign.total_recipients|pluralize }}
+                            </p>
+                            <div class="progress mb-2" style="height: 20px;">
+                                {% widthratio campaign.emails_sent campaign.total_recipients 100 as progress %}
+                                <div class="progress-bar bg-dark" role="progressbar" style="width: {{ progress }}%">
+                                    {{ campaign.emails_sent }}/{{ campaign.total_recipients }}
+                                </div>
+                            </div>
+                            <p class="small">
+                                <span class="badge bg-{{ campaign.status|statuscolor }}">
+                                    {{ campaign.get_status_display }}
+                                </span>
+                            </p>
+                            <p class="small text-muted">
+                                <i class="bi bi-calendar me-1"></i>
+                                Created: {{ campaign.created_at|date:"M d, Y" }}
+                            </p>
+                        </div>
+                        <div class="card-footer bg-white">
+                            <a href="{% url 'campaign_detail' campaign.pk %}" class="btn btn-outline-dark btn-sm w-100">
+                                <i class="bi bi-eye me-1"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <p class="lead text-muted mt-3">No campaigns yet. Create your first one!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

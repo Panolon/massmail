@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% load hermes_tags %}
+
+{% block title %}{{ campaign.name }} - Hermes{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Campaign Info -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white d-flex align-items-center justify-content-between">
+                <h2 class="mb-0">
+                    <i class="bi bi-envelope-open me-2"></i>{{ campaign.name }}
+                </h2>
+                <span class="badge bg-{{ campaign.status|statuscolor }} fs-6">
+                    {{ campaign.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong><i class="bi bi-envelope me-1"></i>From:</strong> {{ campaign.gmail_address }}</p>
+                        <p><strong><i class="bi bi-chat-left-text me-1"></i>Subject:</strong> {{ campaign.subject }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong><i class="bi bi-calendar me-1"></i>Created:</strong> {{ campaign.created_at|date:"M d, Y H:i" }}</p>
+                        {% if campaign.started_at %}
+                            <p><strong><i class="bi bi-play-circle me-1"></i>Started:</strong> {{ campaign.started_at|date:"M d, Y H:i" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <strong><i class="bi bi-file-text me-1"></i>Message:</strong>
+                    <div class="bg-light p-3 mt-2 rounded" style="white-space: pre-wrap;">{{ campaign.body }}</div>
+                </div>
+
+                <!-- Progress -->
+                <div class="mb-3">
+                    <strong><i class="bi bi-graph-up me-1"></i>Progress:</strong>
+                    <div class="progress mt-2" style="height: 30px;">
+                        {% widthratio campaign.emails_sent campaign.total_recipients 100 as progress %}
+                        <div class="progress-bar bg-dark progress-bar-striped" role="progressbar" 
+                             style="width: {{ progress }}%"
+                             id="progress-bar">
+                            {{ campaign.emails_sent }}/{{ campaign.total_recipients }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h3 class="mb-0" id="total-recipients">{{ campaign.total_recipients }}</h3>
+                                <small class="text-muted">Total</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h3 class="mb-0 text-success" id="emails-sent">{{ campaign.emails_sent }}</h3>
+                                <small class="text-muted">Sent</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h3 class="mb-0 text-danger" id="emails-failed">{{ campaign.emails_failed }}</h3>
+                                <small class="text-muted">Failed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Campaigns
+                    </a>
+                    <div>
+                        {% if campaign.status == 'draft' %}
+                            <form method="post" action="{% url 'start_campaign' campaign.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-play-fill me-1"></i>Start Campaign
+                                </button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{% url 'delete_campaign' campaign.pk %}" class="d-inline"
+                              onsubmit="return confirm('Are you sure you want to delete this campaign?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Add Recipient Form -->
+        {% if campaign.status == 'draft' %}
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-plus me-2"></i>Add Recipient
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">Name (Optional)</label>
+                        {{ form.name }}
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100">
+                        <i class="bi bi-plus-circle me-1"></i>Add Recipient
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Info Box -->
+        <div class="card shadow">
+            <div class="card-header bg-light">
+                <strong><i class="bi bi-info-circle me-1"></i>Campaign Info</strong>
+            </div>
+            <div class="card-body">
+                <p class="small mb-2">
+                    <i class="bi bi-clock me-1"></i>
+                    Emails are sent with a 5-second delay between each.
+                </p>
+                <p class="small mb-0">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Up to 10 campaigns can run simultaneously.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recipients List -->
+<div class="card shadow mt-4">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-people me-2"></i>Recipients ({{ recipients.count }})
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if recipients %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Sent At</th>
+                            {% if campaign.status == 'draft' %}
+                            <th>Action</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recipient in recipients %}
+                        <tr>
+                            <td>{{ recipient.email }}</td>
+                            <td>{{ recipient.name|default:"-" }}</td>
+                            <td>
+                                <span class="badge bg-{{ recipient.status|statuscolor }}">
+                                    {{ recipient.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ recipient.sent_at|date:"M d, Y H:i"|default:"-" }}</td>
+                            {% if campaign.status == 'draft' %}
+                            <td>
+                                <form method="post" action="{% url 'delete_recipient' campaign.pk recipient.id %}" class="d-inline"
+                                      onsubmit="return confirm('Remove this recipient?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-4">No recipients yet. Add some above!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if campaign.status == 'sending' %}
+<script>
+    // Auto-refresh campaign status while sending
+    function updateCampaignStatus() {
+        fetch('{% url "campaign_status" campaign.pk %}')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('emails-sent').textContent = data.emails_sent;
+                document.getElementById('emails-failed').textContent = data.emails_failed;
+                document.getElementById('total-recipients').textContent = data.total_recipients;
+                
+                const progress = (data.emails_sent / data.total_recipients * 100).toFixed(0);
+                const progressBar = document.getElementById('progress-bar');
+                progressBar.style.width = progress + '%';
+                progressBar.textContent = data.emails_sent + '/' + data.total_recipients;
+                
+                if (data.status !== 'sending') {
+                    // Reload page when campaign completes
+                    location.reload();
+                }
+            });
+    }
+    
+    // Update every 3 seconds
+    setInterval(updateCampaignStatus, 3000);
+</script>
+{% endif %}
+{% endblock %}
