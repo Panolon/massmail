@@ -30,52 +30,6 @@
    cd massmail
    ```
 
-2. **Create and activate virtual environment**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Set up environment variables** (optional for development)
-   ```bash
-   cp .env.example .env
-   # Edit .env if you want to customize settings
-   # For development, defaults work fine without .env file
-   ```
-
-5. **Run migrations**
-   ```bash
-   python manage.py makemigrations
-   python manage.py migrate
-   ```
-
-5. **Create a superuser (optional, for admin access)**
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-6. **Create a superuser (for admin access)**
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-7. **Run the development server**
-   ```bash
-   python manage.py runserver
-   ```
-
-8. **Create your first user account**
-   - Register at: `http://127.0.0.1:8000/register/`
-   - Or login if you already have an account: `http://127.0.0.1:8000/login/`
-
-9. **Access the application**
-   - Open your browser and go to: `http://127.0.0.1:8000/`
-   - Admin panel: `http://127.0.0.1:8000/admin/`
 
 ## 📖 Usage Guide
 
@@ -121,44 +75,6 @@ bob@example.com,Bob Johnson
 
 If you include a `name` column, emails will start with "Dear [Name],"
 
-## ⚙️ Configuration
-
-### Environment Variables
-
-Hermes uses environment variables for secure configuration. Create a `.env` file in the project root:
-
-```bash
-cp .env.example .env
-```
-
-Key settings you can configure:
-
-```env
-# Security (REQUIRED for production)
-SECRET_KEY=your-secret-key-here
-DEBUG=False
-ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
-
-# Rate limiting (optional)
-MAX_CONCURRENT_USERS=10
-EMAIL_SEND_DELAY=5
-```
-
-**Generate a secure SECRET_KEY for production:**
-```bash
-python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
-```
-
-See [ENVIRONMENT_CONFIG.md](ENVIRONMENT_CONFIG.md) for detailed configuration guide.
-
-## 🎨 Design Philosophy
-
-The interface is inspired by:
-- **Hermes**, the Greek god of messages and speed
-- **Minimalism** - Black and white color scheme
-- **Simplicity** - Easy to use, even for non-technical users
-- **Open Source** - Free for everyone to use and modify
-
 ## 📋 Project Structure
 
 ```
@@ -183,21 +99,6 @@ massmail/
 ├── manage.py              # Django management script
 └── requirements.txt       # Python dependencies
 ```
-
-## 🔐 Security Notes
-
-- **Environment-based configuration** - SECRET_KEY and sensitive settings via .env file
-- **Gmail passwords are encrypted** using Fernet symmetric encryption before storage
-- **User authentication required** - Login system with user-specific campaigns
-- **Never commit .env or SECRET_KEY** to version control (✅ already in .gitignore)
-- **Production checklist**: 
-  - Generate new SECRET_KEY
-  - Set DEBUG=False
-  - Configure specific ALLOWED_HOSTS
-  - Enable HTTPS
-  - Regular security updates
-- The encryption key is derived from Django's SECRET_KEY - keep it consistent!
-- Consider using strong passwords and 2FA for user accounts in production
 
 ### Encryption Implementation
 
@@ -242,5 +143,3 @@ If you encounter any issues or have questions:
 
 ---
 
-**Made with ❤️ and Django** | Delivering messages swiftly, like the messenger god himself!
- 

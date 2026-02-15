@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
-from decouple import config, Csv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,15 +21,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # Read from environment variable, fallback to default for development only
-SECRET_KEY = config(
-    'SECRET_KEY',
-    default='django-insecure-5daamvm-eh)y267ur4!34!w7gj8v3%z-ra2*f9o40eog^+nd7e'
-)
+SECRET_KEY ='django-insecure-5daamvm-eh)y267ur4!34!w7gj8v3%z-ra2*f9o40eog^+nd7e'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config('DEBUG', default=True, cast=bool)
+DEBUG = True
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='*', cast=Csv())
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
